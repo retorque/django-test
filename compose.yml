@@ -1,0 +1,47 @@
+services:
+ db:
+   image: mariadb:12.0-noble
+   restart: always
+   ports:
+     - 3307:3306
+   environment:
+     MARIADB_ROOT_PASSWORD: ${DATABASE_PASSWORD}
+     MARIADB_DATABASE: ${DATABASE_NAME}
+     MARIADB_USER: ${DATABASE_USERNAME}
+     MARIADB_PASSWORD: ${DATABASE_PASSWORD}
+   volumes:
+     - dbdata:/var/lib/mysql
+   env_file:
+     - .env
+ adminer:
+    image: adminer
+    restart: always
+    ports:
+      - 8181:8081
+
+ django-web:
+   build: .
+   container_name: django-docker
+   ports:
+     - "8001:8000"
+   depends_on:
+     - db
+   environment:
+     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY}
+     DEBUG: ${DEBUG}
+     DJANGO_LOGLEVEL: ${DJANGO_LOGLEVEL}
+     DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS}
+     DATABASE_ENGINE: ${DATABASE_ENGINE}
+     DATABASE_NAME: ${DATABASE_NAME}
+     DATABASE_USERNAME: ${DATABASE_USERNAME}
+
+     DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+     DATABASE_HOST: ${DATABASE_HOST}
+     DATABASE_PORT: ${DATABASE_PORT}
+   volumes:
+     - .:/code
+     - ./settings.py:/app/settings.py:ro
+   env_file:
+     - .env
+volumes:
+   dbdata:
